@@ -50,7 +50,7 @@ class SysOrder(models.Model):
     landlord_phone = models.CharField(max_length=50, verbose_name="房东号码")
     renter_phone = models.CharField(max_length=50, verbose_name="租客号码")
     house = models.CharField(max_length=50, verbose_name="房屋id")
-    status = models.CharField(default="待确认", max_length=20, verbose_name="订单状态", )
+    status = models.CharField(default="租赁中", max_length=20, verbose_name="订单状态", )
     create_time = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")
     rental_duration = models.CharField(max_length=50, verbose_name="租赁时长")
     deposit = models.CharField(max_length=50, verbose_name="押金")
