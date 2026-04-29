@@ -244,3 +244,14 @@ class GetHouseList(View):
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
+
+
+class GetBalance(View):
+    def post(self, request):
+        try:
+            user_id = json.loads(request.body.decode("utf-8"))
+            user = SysUser.objects.get(id=user_id)
+            return JsonResponse({'code': 200, 'balance': user.balance})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
