@@ -149,12 +149,14 @@ class DeleteImageView(View):
             data = json.loads(request.body.decode("utf-8"))
             filename = data.get('filename')
             file_path = os.path.join(settings.MEDIA_ROOT, 'userAvatar', filename)
-            os.path.exists(file_path)
-            os.remove(file_path)
-            return JsonResponse({'code': 200})
+            if os.path.exists(file_path):
+                os.remove(file_path)
+                return JsonResponse({'code': 200})
+            else:
+                return JsonResponse({'code': 400, 'errorInfo': '首次上传头像'})
         except Exception as e:
             print(e)
-            return JsonResponse({'code': 500, 'errorInfo': '首次上传头像'})
+            return JsonResponse({'code': 500, 'errorInfo': '服务器出错了'})
 
 
 class RegisterView(View):
