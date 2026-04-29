@@ -1,7 +1,7 @@
 from django.urls import path
 
 from user.views import LoginView, SaveView, PwdView, AvatarView, ImageView, RegisterView, \
-    DeleteImageView, GetUserInfo, GetHouseList, GetBalance
+    DeleteImageView, GetUserInfo, GetHouseList, GetBalance, PayDeposit
 
 urlpatterns = [
 
@@ -14,5 +14,6 @@ urlpatterns = [
     path('Register', RegisterView.as_view(), name='Register'),
     path('GetUserInfo', GetUserInfo.as_view(), name='GetUserInfo'),
     path('GetHouseList', GetHouseList.as_view(), name='GetHouseList'),
-    path('GetBalance', GetBalance.as_view(), name='GetBalance')
+    path('GetBalance', GetBalance.as_view(), name='GetBalance'),
+    path('PayDeposit', PayDeposit.as_view(), name='PayDeposit')
 ]
