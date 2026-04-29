@@ -1,0 +1,17 @@
+from django.urls import path
+
+from user.views import LoginView, SaveView, PwdView, AvatarView, ImageView, RegisterView, \
+    DeleteImageView, GetUserInfo, GetHouseList
+
+urlpatterns = [
+
+    path('Login', LoginView.as_view(), name='Login'),
+    path('Save', SaveView.as_view(), name='Save'),
+    path('UpdateUserPwd', PwdView.as_view(), name='UpdateUserPwd'),
+    path('UpdateAvatar', AvatarView.as_view(), name='UpdateAvatar'),
+    path('UploadImage', ImageView.as_view(), name='UploadImage'),
+    path('DeleteImage', DeleteImageView.as_view(), name='DeleteImage'),
+    path('Register', RegisterView.as_view(), name='Register'),
+    path('GetUserInfo', GetUserInfo.as_view(), name='GetUserInfo'),
+    path('GetHouseList', GetHouseList.as_view(), name='GetHouseList')
+]
