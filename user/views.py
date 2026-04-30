@@ -7,7 +7,7 @@ from django.views import View
 from rest_framework_jwt.settings import api_settings
 
 from DjangoProject1 import settings
-from house.models import SysHouseInformation, SysHouseInformationSerializer, SysLandlordHouse
+from house.models import SysHouseInformation, SysHouseInformationSerializer, SysOrder
 from menu.models import SysMenu, SysMenuSerializer
 from role.models import SysRole, SysRoleSerializer, SysUserRole
 from user.models import SysUser, SysUserSerializer
@@ -263,18 +263,42 @@ class PayDeposit(View):
             data = json.loads(request.body.decode("utf-8"))
             tenant_id = data.get('user_id')
             deposit = data.get('deposit')
-            house_id = data.get('house_id')
-            house = SysLandlordHouse.objects.get(house_id=house_id)
-            landlord = house.landlord
             tenant = SysUser.objects.get(id=tenant_id)
             if deposit > tenant.balance:
                 return JsonResponse({'code': 400, 'errorInfo': '余额不足'})
             else:
                 tenant.balance -= deposit
-                landlord.balance += deposit
                 tenant.save()
-                landlord.save()
                 return JsonResponse({'code': 200, 'balance': tenant.balance})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
+
+
+class MoveOut(View):
+    def post(self, request):
+        try:
+            order_id = json.loads(request.body.decode("utf-8"))
+            order_obj = SysOrder.objects.get(id=order_id)
+            renter_username = order_obj.renter
+            landlord_username = order_obj.landlord
+            house_number = order_obj.house
+            price = order_obj.price
+            deposit = order_obj.deposit
+            landlord = SysUser.objects.get(username=landlord_username)
+            landlord.balance += price
+            landlord.save()
+            renter = SysUser.objects.get(username=renter_username)
+            renter.balance += deposit - price
+            renter.save()
+            house = SysHouseInformation.objects.get(house_number=house_number)
+            house.status = '空闲中'
+            house.renter = None
+            house.save()
+            order_obj.status = '已退租'
+            order_obj.result = '租客提前退租，于押金中扣除租客一个月月租作为赔偿金进入房东的账户，其余押金退回给租客。'
+            order_obj.save()
+            return JsonResponse({'code': 200, 'info': '退租成功'})
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})

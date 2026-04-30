@@ -53,11 +53,12 @@ class SysOrder(models.Model):
     status = models.CharField(default="租赁中", max_length=20, verbose_name="订单状态", )
     create_time = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")
     rental_duration = models.CharField(max_length=50, verbose_name="租赁时长")
-    deposit = models.CharField(max_length=50, verbose_name="押金")
+    deposit = models.IntegerField(verbose_name="押金")
     price = models.IntegerField(verbose_name="房屋月租")
     payment_method = models.CharField(max_length=50, verbose_name="押金规则")
     position = models.CharField(max_length=50, verbose_name="房屋地址")
     regulations = models.CharField(max_length=50, verbose_name="合同条例")
+    result = models.CharField(max_length=50, null=True, blank=True, verbose_name="结果")
 
     class Meta:
         db_table = "sys_order"
