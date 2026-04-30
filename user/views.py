@@ -7,7 +7,7 @@ from django.views import View
 from rest_framework_jwt.settings import api_settings
 
 from DjangoProject1 import settings
-from house.models import SysHouseInformation, SysHouseInformationSerializer
+from house.models import SysHouseInformation, SysHouseInformationSerializer, SysLandlordHouse
 from menu.models import SysMenu, SysMenuSerializer
 from role.models import SysRole, SysRoleSerializer, SysUserRole
 from user.models import SysUser, SysUserSerializer
@@ -252,6 +252,29 @@ class GetBalance(View):
             user_id = json.loads(request.body.decode("utf-8"))
             user = SysUser.objects.get(id=user_id)
             return JsonResponse({'code': 200, 'balance': user.balance})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
+
+
+class PayDeposit(View):
+    def post(self, request):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            tenant_id = data.get('user_id')
+            deposit = data.get('deposit')
+            house_id = data.get('house_id')
+            house = SysLandlordHouse.objects.get(house_id=house_id)
+            landlord = house.landlord
+            tenant = SysUser.objects.get(id=tenant_id)
+            if deposit > tenant.balance:
+                return JsonResponse({'code': 400, 'errorInfo': '余额不足'})
+            else:
+                tenant.balance -= deposit
+                landlord.balance += deposit
+                tenant.save()
+                landlord.save()
+                return JsonResponse({'code': 200, 'balance': tenant.balance})
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})

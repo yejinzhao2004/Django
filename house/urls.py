@@ -4,8 +4,8 @@ from admin.views import AuditHouse
 from house.views import HouseUploadView, DeleteHouseView, HousePublishView, HouseOfflineView, \
     SetRenterCollectView, DelRenterCollectView, GetRenterCollectView, SetReservationView, SetReportedHouseView, \
     GetReportedHouseView, GetVacantHouseView, RenterGetReservationView, LandlordGetReservationView, \
-    ConfirmReservationView, CancelReservationView, GetLandlordNameView, SetOrderView, GetOrderView, CancelOrderView, \
-    ConfirmOrderView, DeleteOrderView, EndReservationView, DelReservationView, DelReportedHouseView
+    ConfirmReservationView, CancelReservationView, GetLandlordNameView, SetOrderView, GetOrderView, DeleteOrderView, \
+    EndReservationView, DelReservationView, DelReportedHouseView
 
 urlpatterns = [
     path('HouseUpload', HouseUploadView.as_view(), name='HouseUpload'),
@@ -29,8 +29,6 @@ urlpatterns = [
     path('GetLandlordName', GetLandlordNameView.as_view(), name='GetLandlordName'),
     path('SetOrder', SetOrderView.as_view(), name='SetOrder'),
     path('GetOrder', GetOrderView.as_view(), name='GetOrder'),
-    path('CancelOrder', CancelOrderView.as_view(), name='CancelOrder'),
-    path('ConfirmOrder', ConfirmOrderView.as_view(), name='ConfirmOrder'),
     path('DeleteOrder', DeleteOrderView.as_view(), name='DeleteOrder'),
     path('AuditHouse', AuditHouse.as_view(), name='AuditHouse')
 ]
