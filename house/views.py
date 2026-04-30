@@ -435,17 +435,20 @@ class SetOrderView(View):
         try:
             data = json.loads(request.body.decode("utf-8"))
             obj_house = SysHouseInformation.objects.get(house_number=data['house'])
+            obj_test = SysOrder.objects.filter(house=data['house'], renter=data['renter'], status='租赁中').first()
+            if obj_test:
+                return JsonResponse({'code': 400, 'errorInfo': '该房屋已被您租赁'})
             if obj_house.status == '已出租':
                 return JsonResponse({'code': 400, 'errorInfo': '此房屋已出租'})
+            if obj_house.status == '已下架':
+                return JsonResponse({'code': 400, 'errorInfo': '此房屋已被房东下架暂不出租'})
             if obj_house.status == '未通过':
-                return JsonResponse({'code': 400, 'errorInfo': '该房屋目前已被冻结'})
-            obj_test = SysOrder.objects.filter(house=data['house'], renter=data['renter']).first()
-            if obj_test:
-                return JsonResponse({'code': 400, 'errorInfo': '请勿重复创建签约'})
-
+                return JsonResponse({'code': 400, 'errorInfo': '该房屋目前已被管理员冻结'})
             obj_order = SysOrderSerializer(data=data)
             if obj_order.is_valid():
                 obj_order.save()
+                obj_house.status = '已出租'
+                obj_house.save()
                 return JsonResponse({'code': 200, 'info': '创建订单成功'})
             else:
                 return JsonResponse({'code': 400, 'errorInfo': '创建订单失败'})
