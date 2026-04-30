@@ -473,6 +473,43 @@ class GetOrderView(View):
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误，获取订单失败'})
 
 
+class ConfirmOrderView(View):
+    def post(self, request):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            obj_order = SysOrder.objects.get(id=data)
+            obj_order.status = '租赁中'
+            house_number = obj_order.house
+            order = SysOrder.objects.filter(house=house_number, status='租赁中').exists()
+            if order:
+                obj_order.status = '已取消'
+                obj_order.save()
+                return JsonResponse({'code': 400, 'errorInfo': '此房屋已出租'})
+            obj_house = SysHouseInformation.objects.get(house_number=house_number)
+            obj_house.status = '已出租'
+            renter_name = obj_order.renter
+            obj_house.renter = renter_name
+            obj_order.save()
+            obj_house.save()
+            return JsonResponse({'code': 200, 'info': '订单已确认'})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误，处理预约失败'})
+
+
+class CancelOrderView(View):
+    def post(self, request):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            obj_order = SysOrder.objects.get(id=data)
+            obj_order.status = '已取消'
+            obj_order.save()
+            return JsonResponse({'code': 200, 'info': '订单已取消'})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误，处理预约失败'})
+
+
 class DeleteOrderView(View):
     def post(self, request):
         try:
