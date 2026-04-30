@@ -14,7 +14,7 @@ class SysHouseInformation(models.Model):
     floor_level = models.CharField(max_length=100, verbose_name="房屋楼层")
     face = models.CharField(max_length=100, verbose_name="房屋朝向")
     position = models.CharField(max_length=100, verbose_name="房屋地址")
-    price = models.CharField(max_length=100, verbose_name="房屋月租")
+    price = models.IntegerField(verbose_name="房屋月租")
     create_time = models.DateTimeField(null=True, blank=True, auto_now_add=True, verbose_name="创建时间")
     renter = models.CharField(null=True, blank=True, max_length=50, verbose_name="租客名称", )
     status = models.CharField(null=True, blank=True, max_length=50, verbose_name="房源状态", )
