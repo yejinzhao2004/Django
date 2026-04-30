@@ -54,7 +54,7 @@ class SysOrder(models.Model):
     create_time = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")
     rental_duration = models.CharField(max_length=50, verbose_name="租赁时长")
     deposit = models.CharField(max_length=50, verbose_name="押金")
-    price = models.CharField(max_length=50, verbose_name="房屋月租")
+    price = models.IntegerField(verbose_name="房屋月租")
     payment_method = models.CharField(max_length=50, verbose_name="押金规则")
     position = models.CharField(max_length=50, verbose_name="房屋地址")
     regulations = models.CharField(max_length=50, verbose_name="合同条例")

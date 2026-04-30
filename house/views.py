@@ -448,6 +448,7 @@ class SetOrderView(View):
             if obj_order.is_valid():
                 obj_order.save()
                 obj_house.status = '已出租'
+                obj_house.renter = data['renter']
                 obj_house.save()
                 return JsonResponse({'code': 200, 'info': '创建订单成功'})
             else:
