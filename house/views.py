@@ -482,13 +482,12 @@ class GetOrderView(View):
                     # 计算从创建时间到当前时间的天数差
                     days_passed = (current_time - order.create_time).days
                     # 每30天为一个计费周期
-                    billing_cycles = days_passed // 30
-                    # 如果不足30天但已过去时间，至少计1个周期
-                    if days_passed >= 0 and billing_cycles == 0:
-                        billing_cycles = 1
+                    billing_cycles = (days_passed // 30) + 1
                     # 计算应付金额：月租 * 计费周期数，计算待付款金额：应付金额 - 已付金额
                     due_amount = order.price * billing_cycles
                     pending_amount = due_amount - order.paid_amount
+                    if pending_amount < 0:
+                        pending_amount = 0
                     # 同步更新数据库中的待付金额和已付金额
                     order.due_amount = due_amount
                     order.pending_amount = pending_amount
