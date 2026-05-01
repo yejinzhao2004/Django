@@ -302,3 +302,27 @@ class MoveOut(View):
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
+
+
+class Payment(View):
+    def post(self, request):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            order_id = data.get('order_id')
+            money = data.get('money')
+            order_obj = SysOrder.objects.get(id=order_id)
+            renter_obj = SysUser.objects.get(username=order_obj.renter)
+            landlord_obj = SysUser.objects.get(username=order_obj.landlord)
+            if money > renter_obj.balance:
+                return JsonResponse({'code': 400, 'errorInfo': '余额不足'})
+            order_obj.paid_amount += money
+            order_obj.pending_amount -= money
+            order_obj.save(update_fields=['paid_amount', 'pending_amount'])
+            landlord_obj.balance += money
+            renter_obj.balance -= money
+            landlord_obj.save(update_fields=['balance'])
+            renter_obj.save(update_fields=['balance'])
+            return JsonResponse({'code': 200, 'info': '支付成功'})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
