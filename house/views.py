@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timedelta
 
 from django.http import JsonResponse
 from django.views import View
@@ -444,6 +445,13 @@ class SetOrderView(View):
                 return JsonResponse({'code': 400, 'errorInfo': '此房屋已被房东下架暂不出租'})
             if obj_house.status == '未通过':
                 return JsonResponse({'code': 400, 'errorInfo': '该房屋目前已被管理员冻结'})
+            # 计算截止日期：基于创建时间往后推一年
+            create_time = datetime.now()
+            rental_duration = create_time + timedelta(days=365)
+            # 设置截止日期为一年后的日期字符串
+            data['rental_duration'] = rental_duration
+
+            # 序列化包含截止日期的数据
             obj_order = SysOrderSerializer(data=data)
             if obj_order.is_valid():
                 obj_order.save()
@@ -467,7 +475,26 @@ class GetOrderView(View):
                 orders = SysOrder.objects.filter(landlord=data)
             sorted_orders = sorted(orders, reverse=True)
             serialize_data = []
+            current_time = datetime.now()
             for order in sorted_orders:
+                # 计算已过去的天数和应付金额
+                if order.create_time and order.status == '租赁中':
+                    # 计算从创建时间到当前时间的天数差
+                    days_passed = (current_time - order.create_time).days
+                    # 每30天为一个计费周期
+                    billing_cycles = days_passed // 30
+                    # 如果不足30天但已过去时间，至少计1个周期
+                    if days_passed >= 0 and billing_cycles == 0:
+                        billing_cycles = 1
+                    # 计算应付金额：月租 * 计费周期数，计算待付款金额：应付金额 - 已付金额
+                    due_amount = order.price * billing_cycles
+                    pending_amount = due_amount - order.paid_amount
+                    # 同步更新数据库中的待付金额和已付金额
+                    order.due_amount = due_amount
+                    order.pending_amount = pending_amount
+                    if current_time > order.rental_duration:
+                        order.status = '已到期'
+                    order.save(update_fields=['due_amount', 'pending_amount'])
                 order_data = SysOrderSerializer(order).data
                 order_data['order_visible'] = False
                 serialize_data.append(order_data)

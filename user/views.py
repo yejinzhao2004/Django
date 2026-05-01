@@ -287,17 +287,17 @@ class MoveOut(View):
             deposit = order_obj.deposit
             landlord = SysUser.objects.get(username=landlord_username)
             landlord.balance += price
-            landlord.save()
+            landlord.save(update_fields=['balance'])
             renter = SysUser.objects.get(username=renter_username)
             renter.balance += deposit - price
-            renter.save()
+            renter.save(update_fields=['balance'])
             house = SysHouseInformation.objects.get(house_number=house_number)
             house.status = '空闲中'
             house.renter = None
-            house.save()
+            house.save(update_fields=['status', 'renter'])
             order_obj.status = '已退租'
             order_obj.result = '租客提前退租，于押金中扣除租客一个月月租作为赔偿金进入房东的账户，其余押金退回给租客。'
-            order_obj.save()
+            order_obj.save(update_fields=['status', 'result'])
             return JsonResponse({'code': 200, 'info': '退租成功'})
         except Exception as e:
             print(e)
