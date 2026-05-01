@@ -309,7 +309,7 @@ class Payment(View):
         try:
             data = json.loads(request.body.decode("utf-8"))
             order_id = data.get('order_id')
-            money = data.get('money')
+            money = data.get('amount')
             order_obj = SysOrder.objects.get(id=order_id)
             renter_obj = SysUser.objects.get(username=order_obj.renter)
             landlord_obj = SysUser.objects.get(username=order_obj.landlord)

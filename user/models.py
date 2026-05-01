@@ -14,7 +14,7 @@ class SysUser(models.Model):
     status = models.CharField(default='启用', max_length=5, verbose_name="帐号状态(停用/启用) ")
     create_time = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")
     update_time = models.DateTimeField(auto_now=True, verbose_name="更新时间")
-    balance = models.FloatField(default=0, verbose_name="用户余额")
+    balance = models.IntegerField(default=0, verbose_name="用户余额")
     remark = models.CharField(max_length=500, null=True, blank=True, verbose_name="备注")
 
     def __lt__(self, other):
