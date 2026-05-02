@@ -280,25 +280,10 @@ class MoveOut(View):
         try:
             order_id = json.loads(request.body.decode("utf-8"))
             order_obj = SysOrder.objects.get(id=order_id)
-            renter_username = order_obj.renter
-            landlord_username = order_obj.landlord
-            house_number = order_obj.house
-            price = order_obj.price
-            deposit = order_obj.deposit
-            landlord = SysUser.objects.get(username=landlord_username)
-            landlord.balance += price
-            landlord.save(update_fields=['balance'])
-            renter = SysUser.objects.get(username=renter_username)
-            renter.balance += deposit - price
-            renter.save(update_fields=['balance'])
-            house = SysHouseInformation.objects.get(house_number=house_number)
-            house.status = '空闲中'
-            house.renter = None
-            house.save(update_fields=['status', 'renter'])
-            order_obj.status = '已退租'
-            order_obj.result = '租客提前退租，于押金中扣除租客一个月月租作为赔偿金进入房东的账户，其余押金退回给租客。'
+            order_obj.status = '待退租'
+            order_obj.result = '租客应缴清未缴清的款项，待房东确认后，扣除押金中的一个月月租作为赔偿金，退回其余押金即可退租成功'
             order_obj.save(update_fields=['status', 'result'])
-            return JsonResponse({'code': 200, 'info': '退租成功'})
+            return JsonResponse({'code': 200, 'info': '等待房东确认退租请求'})
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
@@ -339,3 +324,31 @@ class LeaseRenewal(View):
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误，处理续租失败'})
+
+
+class ConfirmEndTheOrder(View):
+    def post(self, request):
+        try:
+            order_id = json.loads(request.body.decode("utf-8"))
+            order_obj = SysOrder.objects.get(id=order_id)
+            renter_username = order_obj.renter
+            landlord_username = order_obj.landlord
+            house_number = order_obj.house
+            price = order_obj.price
+            deposit = order_obj.deposit
+            landlord = SysUser.objects.get(username=landlord_username)
+            landlord.balance += price
+            landlord.save(update_fields=['balance'])
+            renter = SysUser.objects.get(username=renter_username)
+            renter.balance += deposit - price
+            renter.save(update_fields=['balance'])
+            house = SysHouseInformation.objects.get(house_number=house_number)
+            house.status = '空闲中'
+            house.renter = None
+            house.save(update_fields=['status', 'renter'])
+            order_obj.status = '已退租'
+            order_obj.result = '租客提前退租，于押金中扣除租客一个月月租作为赔偿金进入房东的账户，其余押金退回给租客。'
+            order_obj.save(update_fields=['status'])
+            return JsonResponse({'code': 200, 'info': '确认关闭订单成功'})
+        except Exception as e:
+            print(e)
