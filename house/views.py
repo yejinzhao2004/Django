@@ -470,10 +470,10 @@ class SetOrderView(View):
 class GetOrderView(View):
     def post(self, request):
         try:
-            data = json.loads(request.body.decode("utf-8"))
-            orders = SysOrder.objects.filter(renter=data)
+            username = json.loads(request.body.decode("utf-8"))
+            orders = SysOrder.objects.filter(renter=username)
             if not orders:
-                orders = SysOrder.objects.filter(landlord=data)
+                orders = SysOrder.objects.filter(landlord=username)
             serialize_data = OrderService.process_orders_list(orders)
             return JsonResponse({'code': 200, 'data': serialize_data})
         except Exception as e:
