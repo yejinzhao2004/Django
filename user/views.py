@@ -1,6 +1,6 @@
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.http import JsonResponse
 from django.views import View
@@ -326,3 +326,16 @@ class Payment(View):
         except Exception as e:
             print(e)
             return JsonResponse({'code': 500, 'errorInfo': '服务器错误'})
+
+
+class LeaseRenewal(View):
+    def post(self, request):
+        try:
+            data = json.loads(request.body.decode("utf-8"))
+            obj_order = SysOrder.objects.get(id=data)
+            obj_order.rental_duration = obj_order.rental_duration + timedelta(days=365)
+            obj_order.save()
+            return JsonResponse({'code': 200, 'info': '续租成功', 'rental_duration': obj_order.rental_duration})
+        except Exception as e:
+            print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误，处理续租失败'})
