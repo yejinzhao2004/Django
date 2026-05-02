@@ -25,6 +25,12 @@ class OrderService:
 
         # 计算已过去的天数和应付金额
         if order.create_time and order.status == '租赁中':
+            if current_time > order.rental_duration:
+                # 将最大时间设置为租约到期时间
+                current_time = order.rental_duration
+                order.result = "租户应当缴清待缴清的款项，当双方均无异议时，房东有权将租户的押金退回给租户。"
+                order.status = '待结约'
+                order.save(update_fields=['status', 'result'])
             # 计算从创建时间到当前时间的天数差
             days_passed = (current_time - order.create_time).days
             # 每30天为一个计费周期
@@ -37,10 +43,6 @@ class OrderService:
             # 同步更新数据库中的待付金额和已付金额
             order.due_amount = due_amount
             order.pending_amount = pending_amount
-            if current_time > order.rental_duration:
-                order.result = "租户应当缴清待缴清的款项，当双方均无异议时，房东有权将租户的押金退回给租户。"
-                order.status = '待结约'
-                order.save(update_fields=['status', 'result'])
             order.save(update_fields=['due_amount', 'pending_amount'])
 
         # 序列化订单数据
