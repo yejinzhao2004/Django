@@ -7,6 +7,7 @@ from django.views import View
 from house.models import SysHouseInformation, SysHouseInformationSerializer, SysLandlordHouse, SysRenterCollect, \
     SysReservation, SysReportedHouse, SysReportedHouseSerializer, SysReservationSerializer, SysOrderSerializer, SysOrder
 from user.models import SysUser
+from utils.order_service import OrderService
 
 
 class HouseUploadView(View):
@@ -473,30 +474,7 @@ class GetOrderView(View):
             orders = SysOrder.objects.filter(renter=data)
             if not orders:
                 orders = SysOrder.objects.filter(landlord=data)
-            sorted_orders = sorted(orders, reverse=True)
-            serialize_data = []
-            current_time = datetime.now()
-            for order in sorted_orders:
-                # 计算已过去的天数和应付金额
-                if order.create_time and order.status == '租赁中':
-                    # 计算从创建时间到当前时间的天数差
-                    days_passed = (current_time - order.create_time).days
-                    # 每30天为一个计费周期
-                    billing_cycles = (days_passed // 30) + 1
-                    # 计算应付金额：月租 * 计费周期数，计算待付款金额：应付金额 - 已付金额
-                    due_amount = order.price * billing_cycles
-                    pending_amount = due_amount - order.paid_amount
-                    if pending_amount < 0:
-                        pending_amount = 0
-                    # 同步更新数据库中的待付金额和已付金额
-                    order.due_amount = due_amount
-                    order.pending_amount = pending_amount
-                    if current_time > order.rental_duration:
-                        order.status = '已到期'
-                    order.save(update_fields=['due_amount', 'pending_amount'])
-                order_data = SysOrderSerializer(order).data
-                order_data['order_visible'] = False
-                serialize_data.append(order_data)
+            serialize_data = OrderService.process_orders_list(orders)
             return JsonResponse({'code': 200, 'data': serialize_data})
         except Exception as e:
             print(e)

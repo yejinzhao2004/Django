@@ -4,9 +4,10 @@ from django.http import JsonResponse
 from django.views import View
 
 from house.models import SysHouseInformation, SysHouseInformationSerializer, SysLandlordHouse, SysOrder, \
-    SysOrderSerializer, SysReportedHouse, SysReportedHouseSerializer, SysReservation, SysReservationSerializer
+    SysReportedHouse, SysReportedHouseSerializer, SysReservation, SysReservationSerializer
 from role.models import SysUserRole, SysRole
 from user.models import SysUser, SysUserSerializer
+from utils.order_service import OrderService
 
 
 # Create your views here.
@@ -104,15 +105,10 @@ class GetOrderList(View):
     def post(self, request):
         try:
             all_orders = SysOrder.objects.all()
-            sorted_list = sorted(all_orders, reverse=True)
-            order_list = []
-            for order in sorted_list:
-                order_data = SysOrderSerializer(order).data
-                order_data['visible'] = False
-                order_list.append(order_data)
+            serialize_data = OrderService.process_orders_list(all_orders)
             return JsonResponse({
                 'code': 200,
-                'data': order_list
+                'data': serialize_data
             })
         except Exception as e:
             print(e)
