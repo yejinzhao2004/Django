@@ -1,7 +1,7 @@
 from django.urls import path
 
 from admin.views import GetUserList, UpdateUserStatus, AdminGetHouseList, AuditHouse, GetOrderList, \
-    AdminGetReportedHouse, AdminSetReportedHouse, AdminGetReservationList
+    AdminGetReportedHouse, AdminSetReportedHouse, AdminGetReservationList, GetDataLine
 
 urlpatterns = [
     path('GetUserList', GetUserList.as_view(), name='GetUserList'),
@@ -11,5 +11,6 @@ urlpatterns = [
     path('GetOrderList', GetOrderList.as_view(), name='GetOrderList'),
     path('AdminGetReportedHouse', AdminGetReportedHouse.as_view(), name='AdminGetReportedHouse'),
     path('AdminSetReportedHouse', AdminSetReportedHouse.as_view(), name='AdminSetReportedHouse'),
-    path('AdminGetReservationList', AdminGetReservationList.as_view(), name='AdminGetReservationList')
+    path('AdminGetReservationList', AdminGetReservationList.as_view(), name='AdminGetReservationList'),
+    path('GetDataLine', GetDataLine.as_view(), name='GetDataLine')
 ]

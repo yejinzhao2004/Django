@@ -1,4 +1,5 @@
 import json
+from datetime import datetime
 
 from django.http import JsonResponse
 from django.views import View
@@ -181,3 +182,30 @@ class AdminGetReservationList(View):
             })
         except Exception as e:
             print(e)
+
+
+class GetDataLine(View):
+    def post(self, request):
+        try:
+            user_count = SysUser.objects.all().count() - 1
+            house_count = SysHouseInformation.objects.all().count()
+            renting_order_count = SysOrder.objects.filter(status='租赁中').count()
+            pending_house_count = SysHouseInformation.objects.filter(status='待审核').count()
+            pending_report_count = SysReportedHouse.objects.filter(status='待处理').count()
+            # create_time__gte=datetime.now().date()创建时间大于等于当前日期，date()只获取日期则就是把time设置为00:00:00，即为当天
+            today_order_count = SysOrder.objects.filter(create_time__gte=datetime.now().date()).count()
+            result_data_line = {
+                'user_count': user_count,
+                'house_count': house_count,
+                'renting_order_count': renting_order_count,
+                'pending_house_count': pending_house_count,
+                'pending_report_count': pending_report_count,
+                'today_order_count': today_order_count
+            }
+            return JsonResponse({'code': 200, 'data': result_data_line})
+        except Exception as e:
+            print(e)
+            return JsonResponse({
+                'code': 500,
+                'errorInfo': '服务器错误'
+            })
