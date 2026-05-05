@@ -360,3 +360,4 @@ class ConfirmEndTheOrder(View):
             return JsonResponse({'code': 200, 'info': '确认结束订单并退还押金成功'})
         except Exception as e:
             print(e)
+            return JsonResponse({'code': 500, 'errorInfo': '服务器错误，处理退租失败'})
