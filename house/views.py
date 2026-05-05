@@ -97,7 +97,7 @@ class GetVacantHouseView(View):
             sorted_house_list = sorted(vacant_houses, reverse=True)
             for sysHouse in sorted_house_list:
                 house_id = sysHouse.id
-                landlord_id = SysLandlordHouse.objects.get(house_id=house_id).landlord_id
+                landlord_id = SysLandlordHouse.objects.get(house_id=house_id).landlord
                 landlord_obj = SysUser.objects.get(id=landlord_id)
                 landlord_name = landlord_obj.username
                 landlord_phone_number = landlord_obj.phone_number
@@ -172,11 +172,9 @@ class GetRenterCollectView(View):
             data = json.loads(request.body.decode("utf-8"))
             renter_id = data.get('renter_id')
             # 通过renter_id查询收藏记录，collect_records中存放的对应收藏记录
-            # 每一个收藏记录都是一个SysRenterCollect的模型对象，包含的house字段为SysHouseInformation模型对象
-            # 即collect_records.house是SysHouseInformation模型对象
             collect_records = SysRenterCollect.objects.filter(
                 renter_id=renter_id
-            ).select_related('house')
+            )
 
             # 如果没有收藏记录
             if not collect_records.exists():
@@ -185,12 +183,12 @@ class GetRenterCollectView(View):
             sorted_collect_records = sorted(collect_records, reverse=True)
             # 构建返回数据数组
             houses_data = []
-            # record为SysRenterCollect模型对象，house是SysHouseInformation模型对象
+            # record为SysRenterCollect模型对象，house_id是房屋ID整数
             for record in sorted_collect_records:
-                # house是SysHouseInformation模型对象
-                house = record.house
-                house_id = house.id
-                landlord_id = SysLandlordHouse.objects.get(house_id=house_id).landlord_id
+                # house_id是整数类型的房屋ID
+                house_id = record.house
+                house = SysHouseInformation.objects.get(id=house_id)
+                landlord_id = SysLandlordHouse.objects.get(house_id=house_id).landlord
                 landlord_obj = SysUser.objects.get(id=landlord_id)
                 landlord_name = landlord_obj.username
                 landlord_phone_number = landlord_obj.phone_number
@@ -232,7 +230,7 @@ class SetReservationView(View):
             if house_status == '未通过':
                 return JsonResponse({'code': 400, 'errorInfo': '该房屋目前已被冻结'})
             record = SysLandlordHouse.objects.filter(house_id=house_id).first()
-            landlord_id = record.landlord_id
+            landlord_id = record.landlord
             reservation_record = SysReservation.objects.filter(
                 renter_id=renter_id,
                 house_id=house_id,
@@ -388,7 +386,7 @@ class GetReportedHouseView(View):
             reporter_id = data.get('reporter_id')
             reported_houses = SysReportedHouse.objects.filter(
                 reporter_id=reporter_id
-            ).select_related('house')
+            )
             if reported_houses:
                 sorted_reported_houses = sorted(reported_houses, reverse=True)
                 report_datas = []
@@ -421,7 +419,7 @@ class GetLandlordNameView(View):
             data = json.loads(request.body.decode("utf-8"))
             house_id = data.get('house_id')
             obj = SysLandlordHouse.objects.get(house_id=house_id)
-            landlord_id = obj.landlord_id
+            landlord_id = obj.landlord
             obj_landlord = SysUser.objects.get(id=landlord_id)
             landlord_name = obj_landlord.username
             landlord_phone_number = obj_landlord.phone_number

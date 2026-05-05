@@ -36,8 +36,8 @@ class SysHouseInformationSerializer(serializers.ModelSerializer):
 
 class SysLandlordHouse(models.Model):
     id = models.AutoField(primary_key=True)
-    landlord = models.ForeignKey(SysUser, on_delete=models.PROTECT)
-    house = models.ForeignKey(SysHouseInformation, on_delete=models.PROTECT)
+    landlord = models.IntegerField(max_length=50, verbose_name="房东id")
+    house = models.IntegerField(max_length=50, verbose_name="房屋id")
 
     class Meta:
         db_table = "sys_landlord_house"
@@ -78,8 +78,8 @@ class SysOrderSerializer(serializers.ModelSerializer):
 
 class SysRenterCollect(models.Model):
     id = models.AutoField(primary_key=True)
-    renter = models.ForeignKey(SysUser, on_delete=models.PROTECT)
-    house = models.ForeignKey(SysHouseInformation, on_delete=models.PROTECT)
+    renter = models.IntegerField(max_length=50, verbose_name="租客id")
+    house = models.IntegerField(max_length=50, verbose_name="房屋id")
     collected_time = models.DateTimeField(auto_now_add=True, verbose_name="收藏时间")
 
     # __lt__对应的是运算符'<'小于号,
@@ -92,10 +92,10 @@ class SysRenterCollect(models.Model):
 
 class SysReservation(models.Model):
     id = models.AutoField(primary_key=True)
-    landlord = models.ForeignKey(SysUser, on_delete=models.PROTECT, related_name='landlord_reservations')
-    house = models.ForeignKey(SysHouseInformation, on_delete=models.PROTECT, related_name='reservations')
+    landlord = models.IntegerField(max_length=50, verbose_name="房东id")
+    house = models.IntegerField(max_length=50, verbose_name="房屋id")
     house_number = models.CharField(max_length=30, null=True, blank=True, verbose_name="房屋编号")
-    renter = models.ForeignKey(SysUser, on_delete=models.PROTECT, related_name='renter_reservations')
+    renter = models.IntegerField(max_length=50, verbose_name="租客id")
     status = models.CharField(default="预约待确认", max_length=20, verbose_name="预约状态", )
     scheduled_date = models.CharField(max_length=50, verbose_name="预约日期")
     scheduled_time = models.CharField(max_length=50, verbose_name="预约时间")
@@ -118,9 +118,9 @@ class SysReservationSerializer(serializers.ModelSerializer):
 
 class SysReportedHouse(models.Model):
     id = models.AutoField(primary_key=True)
-    house = models.ForeignKey(SysHouseInformation, on_delete=models.PROTECT)
+    house = models.IntegerField(max_length=50, verbose_name="房屋id")
     house_number = models.CharField(max_length=100, null=True, blank=True, verbose_name="产权编号")
-    reporter = models.ForeignKey(SysUser, on_delete=models.PROTECT, verbose_name="举报人id")
+    reporter = models.IntegerField(max_length=50, verbose_name="举报人")
     report_content = models.CharField(max_length=500, verbose_name="举报内容")
     status = models.CharField(default="待处理", max_length=20, verbose_name="举报状态", )
     create_time = models.DateTimeField(auto_now_add=True, verbose_name="创建时间")

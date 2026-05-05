@@ -21,7 +21,7 @@ class GetUserList(View):
             for user in all_users:
                 user_id = user.id
                 obj_role = SysUserRole.objects.filter(user_id=user_id).first()
-                role_id = obj_role.role_id
+                role_id = obj_role.role.id
                 role_name = SysRole.objects.get(id=role_id).name
                 user_data = SysUserSerializer(user).data
                 user_data['role_name'] = role_name
@@ -66,7 +66,7 @@ class AdminGetHouseList(View):
             for house in sorted_list:
                 house_id = house.id
                 obj = SysLandlordHouse.objects.filter(house_id=house_id).first()
-                landlord_id = obj.landlord_id
+                landlord_id = obj.landlord
                 landlord_obj = SysUser.objects.get(id=landlord_id)
                 landlord_name = landlord_obj.username
                 landlord_phone_number = landlord_obj.phone_number
@@ -121,7 +121,7 @@ class AdminGetReportedHouse(View):
             sorted_list = sorted(all_houses, reverse=True)
             house_list = []
             for house in sorted_list:
-                reporter_id = house.reporter_id
+                reporter_id = house.reporter
                 reporter_obj = SysUser.objects.get(id=reporter_id)
                 reporter_name = reporter_obj.username
                 house_data = SysReportedHouseSerializer(house).data
@@ -159,13 +159,13 @@ class AdminGetReservationList(View):
             sorted_list = sorted(all_reservations, reverse=True)
             reservation_list = []
             for reservation in sorted_list:
-                renter_id = reservation.renter_id
+                renter_id = reservation.renter
                 renter_obj = SysUser.objects.get(id=renter_id)
                 renter_name = renter_obj.username
-                house_id = reservation.house_id
+                house_id = reservation.house
                 house_obj = SysHouseInformation.objects.get(id=house_id)
                 house_number = house_obj.house_number
-                landlord_id = reservation.landlord_id
+                landlord_id = reservation.landlord
                 landlord_obj = SysUser.objects.get(id=landlord_id)
                 landlord_name = landlord_obj.username
                 reservation_data = SysReservationSerializer(reservation).data
