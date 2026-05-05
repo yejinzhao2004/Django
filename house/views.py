@@ -51,8 +51,19 @@ class DeleteHouseView(View):
         try:
             data = json.loads(request.body.decode("utf-8"))
             house_id = data.get('id')
-            landlord_house = SysLandlordHouse.objects.get(house_id=house_id)
-            landlord_house.delete()
+            # 删除房东房源关联记录
+            SysLandlordHouse.objects.get(house_id=house_id).delete()
+
+            # 删除预约记录（可能有多条）
+            SysReservation.objects.filter(house_id=house_id).delete()
+
+            # 删除举报记录（可能有多条）
+            SysReportedHouse.objects.filter(house_id=house_id).delete()
+
+            # 删除收藏记录（可能有多条）
+            SysRenterCollect.objects.filter(house_id=house_id).delete()
+
+            # 删除房源信息
             house_info = SysHouseInformation.objects.get(id=house_id)
             house_info.delete()
             return JsonResponse({'code': 200, 'info': '房源删除成功'})
