@@ -53,7 +53,11 @@ MIDDLEWARE = [  # 跨域中间件
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'middleware.JwtAuthenticationMiddleware',
 ]
-CORS_ALLOW_ALL_ORIGINS = True  # 允许所有来源的跨域访问
+CORS_ALLOW_ALL_ORIGINS = False  # 禁止所有来源的跨域访问
+CORS_ALLOWED_ORIGINS = [  # 允许特定来源的跨域访问
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+]
 CORS_ALLOW_CREDENTIALS = True  # 允许cookie跨域
 CORS_ALLOW_METHODS = [
     'DELETE',
