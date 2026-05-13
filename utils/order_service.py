@@ -29,7 +29,7 @@ class OrderService:
                 # 将最大时间设置为租约到期时间
                 current_time = order.rental_duration
                 order.result = "租户应当缴清待缴清的款项，当双方均无异议时，房东有权将租户的押金退回给租户。"
-                order.status = '待结单'
+                order.status = '待完结'
                 order.save(update_fields=['status', 'result'])
             # 计算从创建时间到当前时间的天数差
             days_passed = (current_time - order.create_time).days

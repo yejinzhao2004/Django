@@ -346,11 +346,11 @@ class ConfirmEndTheOrder(View):
                 order_obj.status = '已退租'
                 order_obj.result = '租客提前退租，于押金中扣除租客一个月月租作为赔偿金进入房东的账户，其余押金退回给租客。'
                 order_obj.save(update_fields=['status', 'result'])
-            if order_obj.status == '待结单':
+            if order_obj.status == '待完结':
                 renter = SysUser.objects.get(username=renter_username)
                 renter.balance += deposit
                 renter.save(update_fields=['balance'])
-                order_obj.status = '已结单'
+                order_obj.status = '已完结'
                 order_obj.result = '租期届满，租赁双方无异议，租赁关系解除，押金已全额退回租客'
                 order_obj.save(update_fields=['status', 'result'])
             house = SysHouseInformation.objects.get(house_number=house_number)
